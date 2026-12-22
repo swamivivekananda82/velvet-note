@@ -170,20 +170,20 @@ export function App() {
   const meta = CATEGORY_META[category];
 
   return (
-    <div className="relative min-h-screen bg-[#0f0a0e] text-[#fdf8f5] selection:bg-rose-500/30">
-      {/* Ambient background glow */}
+    <div className="relative min-h-screen bg-[#0b070a] text-[#fdf8f5] selection:bg-rose-500/30">
+      {/* Luxury Editorial Ambient Orbs */}
       <div
         className="pointer-events-none fixed inset-0 transition-colors duration-700"
         style={{
-          background: `radial-gradient(circle at 50% 0%, ${meta.glowColor}, transparent 60%)`,
+          background: `radial-gradient(circle at 20% 10%, ${meta.glowColor}, transparent 45%), radial-gradient(circle at 85% 80%, rgba(251, 191, 36, 0.12), transparent 50%)`,
         }}
       />
 
       <FloatingParticles category={category} />
 
-      {/* Header */}
-      <header className="relative z-10 border-b border-white/10 bg-black/30 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* Floating Glass Header */}
+      <header className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div className="rounded-2xl border border-rose-200/15 bg-white/[0.04] backdrop-blur-2xl px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl shadow-black/40">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
               <HeartHandshake className="w-5 h-5 text-white" />
@@ -239,7 +239,7 @@ export function App() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left: Customization Studio */}
-          <section className="lg:col-span-7 space-y-6 bg-white/[0.04] border border-white/10 rounded-3xl p-5 sm:p-7 backdrop-blur-xl">
+          <section className="lg:col-span-7 space-y-6 bg-gradient-to-b from-white/[0.06] to-white/[0.02] border border-rose-200/15 rounded-3xl p-5 sm:p-7 backdrop-blur-2xl shadow-2xl shadow-black/50">
             {/* Template Picker */}
             <div>
               <label className="text-xs font-semibold uppercase tracking-wider text-white/60 flex items-center gap-1.5 mb-3">
