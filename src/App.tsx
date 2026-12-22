@@ -252,13 +252,6 @@ export function App() {
     reader.readAsDataURL(file);
   };
 
-  const handleAudioUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    setCardData((prev) => ({ ...prev, voiceNoteUrl: url }));
-  };
-
   const handleToggleRecording = async () => {
     if (isRecording && mediaRecorderRef.current) {
       mediaRecorderRef.current.stop();
@@ -295,7 +288,7 @@ export function App() {
 
   const meta = CATEGORY_META[category];
 
-  if (!user) {
+  if (supabase && !user) {
     return (
       <div className="relative min-h-screen bg-[#120b14] text-[#fdf8f5]">
         <FloatingParticles category="apology" />
@@ -767,17 +760,6 @@ export function App() {
                           </>
                         )}
                       </button>
-
-                      <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white cursor-pointer transition">
-                        <Music className="w-3.5 h-3.5 text-amber-300" />
-                        <span>Upload Audio</span>
-                        <input
-                          type="file"
-                          accept="audio/*"
-                          onChange={handleAudioUpload}
-                          className="hidden"
-                        />
-                      </label>
 
                       {cardData.voiceNoteUrl && (
                         <audio

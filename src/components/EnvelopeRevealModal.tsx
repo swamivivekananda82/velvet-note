@@ -67,7 +67,12 @@ export function EnvelopeRevealModal({
     if (isLocked) return;
     setOpened(true);
     if (soundEnabled) {
-      playEnvelopeOpenSound(data.soundMood ?? 'romantic');
+      if (data.voiceNoteUrl) {
+        // Play only the recorded voice note so it doesn't clash with the chime
+        handleToggleVoiceNote();
+      } else {
+        playEnvelopeOpenSound(data.soundMood ?? 'romantic');
+      }
     }
     const colors = CATEGORY_META[template.category].confettiColors;
     confetti({
