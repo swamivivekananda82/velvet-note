@@ -204,3 +204,14 @@ export const QUICK_MESSAGES: Record<CardCategory, string[]> = {
     "I didn't know love could feel this warm and steady until you. Happy Anniversary, my love.",
   ],
 };
+
+export const STICKER_OPTIONS = [
+  { id: 'none', label: 'None', emoji: '' },
+  { id: 'love-letter', label: 'Love Letter', emoji: '💌' },
+  { id: 'rose', label: 'Rose', emoji: '🌹' },
+  { id: 'dove', label: 'Peace Dove', emoji: '🕊️' },
+  { id: 'sparkles', label: 'Sparkles', emoji: '✨' },
+  { id: 'cake', label: 'Cake', emoji: '🎂' },
+  { id: 'champagne', label: 'Cheers', emoji: '🥂' },
+  { id: 'heart', label: 'Heart', emoji: '💖' },
+];

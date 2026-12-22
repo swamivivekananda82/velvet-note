@@ -2,6 +2,7 @@ import { forwardRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Sparkles, Gift, Crown } from 'lucide-react';
 import type { CardTemplate, FontStyle } from '../data/cardTemplates';
+import type { SoundMood } from '../utils/soundEffects';
 
 export interface CardData {
   recipient: string;
@@ -11,6 +12,10 @@ export interface CardData {
   promise: string;
   fontStyle: FontStyle;
   showBadge: boolean;
+  photoUrl?: string;
+  photoOpacity?: number;
+  sticker?: string;
+  soundMood?: SoundMood;
 }
 
 interface CardPreviewProps {
@@ -78,6 +83,16 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
               color: template.textColor,
             }}
           >
+            {/* Uploaded Photo Background Layer (with adjustable opacity, default 50%) */}
+            {data.photoUrl && (
+              <img
+                src={data.photoUrl}
+                alt="Card background"
+                className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+                style={{ opacity: (data.photoOpacity ?? 50) / 100 }}
+              />
+            )}
+
             {/* Subtle decorative radial glow */}
             <div
               className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full blur-3xl opacity-25"
@@ -87,6 +102,32 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
               className="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 rounded-full blur-3xl opacity-15"
               style={{ backgroundColor: template.accentColor }}
             />
+
+            {/* Delicate SVG Corner Flourishes */}
+            <svg
+              className="pointer-events-none absolute top-3 left-3 w-8 h-8 opacity-35"
+              viewBox="0 0 32 32"
+              fill="none"
+            >
+              <path
+                d="M2 16V4a2 2 0 0 1 2-2h12"
+                stroke={template.accentColor}
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            <svg
+              className="pointer-events-none absolute bottom-3 right-3 w-8 h-8 opacity-35"
+              viewBox="0 0 32 32"
+              fill="none"
+            >
+              <path
+                d="M30 16v12a2 2 0 0 1-2 2H16"
+                stroke={template.accentColor}
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
 
             {/* Top header */}
             <div className="relative z-10 flex items-center justify-between">
@@ -164,9 +205,16 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
                   {data.sender || 'Always Yours'}
                 </p>
               </div>
-              <span className="text-[10px] uppercase tracking-widest opacity-40">
-                VelvetNote
-              </span>
+              <div className="flex items-center gap-2">
+                {data.sticker && (
+                  <span className="text-2xl drop-shadow-md select-none">
+                    {data.sticker}
+                  </span>
+                )}
+                <span className="text-[10px] uppercase tracking-widest opacity-40">
+                  VelvetNote
+                </span>
+              </div>
             </div>
           </div>
         </div>

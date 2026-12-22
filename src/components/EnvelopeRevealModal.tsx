@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { X, Heart, RotateCcw } from 'lucide-react';
+import { X, Heart, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { CATEGORY_META, type CardTemplate } from '../data/cardTemplates';
 import { CardPreview, type CardData } from './CardPreview';
+import { playEnvelopeOpenSound } from '../utils/soundEffects';
 
 interface EnvelopeRevealModalProps {
   isOpen: boolean;
@@ -21,9 +22,13 @@ export function EnvelopeRevealModal({
   standalone = false,
 }: EnvelopeRevealModalProps) {
   const [opened, setOpened] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
   const handleOpenEnvelope = () => {
     setOpened(true);
+    if (soundEnabled) {
+      playEnvelopeOpenSound(data.soundMood ?? 'romantic');
+    }
     const colors = CATEGORY_META[template.category].confettiColors;
     confetti({
       particleCount: 90,
@@ -47,6 +52,19 @@ export function EnvelopeRevealModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
+          <button
+            onClick={() => setSoundEnabled((prev) => !prev)}
+            className="absolute top-5 left-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+            aria-label={soundEnabled ? 'Mute sound' : 'Unmute sound'}
+            title={soundEnabled ? 'Sound On' : 'Sound Off'}
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-5 h-5" />
+            ) : (
+              <VolumeX className="w-5 h-5 text-white/50" />
+            )}
+          </button>
+
           {!standalone && (
             <button
               onClick={handleClose}

@@ -12,16 +12,21 @@ import {
   HeartHandshake,
   Share2,
   Link2,
+  ImagePlus,
+  Trash2,
+  Music,
 } from 'lucide-react';
 import { encodeCardLink, decodeCardLink } from './utils/shareLink';
 import {
   CARD_TEMPLATES,
   CATEGORY_META,
   QUICK_MESSAGES,
+  STICKER_OPTIONS,
   type CardCategory,
   type CardTemplate,
   type FontStyle,
 } from './data/cardTemplates';
+import type { SoundMood } from './utils/soundEffects';
 import { CardPreview, type CardData } from './components/CardPreview';
 import { FloatingParticles } from './components/FloatingParticles';
 import { EnvelopeRevealModal } from './components/EnvelopeRevealModal';
@@ -62,6 +67,10 @@ export function App() {
     promise: CARD_TEMPLATES[0].defaultPromise ?? '',
     fontStyle: 'serif',
     showBadge: true,
+    photoUrl: undefined,
+    photoOpacity: 50,
+    sticker: '💌',
+    soundMood: 'romantic',
   });
 
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
@@ -140,6 +149,22 @@ export function App() {
     await navigator.clipboard.writeText(shareUrl);
     setLinkCopied(true);
     setTimeout(() => setLinkCopied(false), 2000);
+  };
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setCardData((prev) => ({
+          ...prev,
+          photoUrl: reader.result as string,
+          photoOpacity: prev.photoOpacity ?? 50,
+        }));
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const meta = CATEGORY_META[category];
@@ -346,6 +371,117 @@ export function App() {
                 placeholder="e.g. Dinner & your favorite dessert on me tonight"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm focus:outline-none focus:border-rose-400 transition"
               />
+            </div>
+
+            {/* Photo Upload (PNG/JPG) & Opacity */}
+            <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold uppercase tracking-wider text-white/70 flex items-center gap-1.5">
+                  <ImagePlus className="w-3.5 h-3.5 text-rose-400" />
+                  Background Photo (PNG / JPG)
+                </label>
+                {cardData.photoUrl && (
+                  <button
+                    onClick={() =>
+                      setCardData({ ...cardData, photoUrl: undefined })
+                    }
+                    className="inline-flex items-center gap-1 text-xs text-rose-400 hover:text-rose-300 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Remove
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium cursor-pointer transition">
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  <span>{cardData.photoUrl ? 'Change Photo' : 'Upload Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
+                </label>
+
+                {cardData.photoUrl && (
+                  <div className="flex-1 min-w-[160px] flex items-center gap-3">
+                    <span className="text-xs text-white/60 whitespace-nowrap">
+                      Opacity: {cardData.photoOpacity ?? 50}%
+                    </span>
+                    <input
+                      type="range"
+                      min={10}
+                      max={90}
+                      value={cardData.photoOpacity ?? 50}
+                      onChange={(e) =>
+                        setCardData({
+                          ...cardData,
+                          photoOpacity: Number(e.target.value),
+                        })
+                      }
+                      className="w-full accent-rose-500 cursor-pointer"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Sticker & Sound Mood */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-white/70 mb-2">
+                  Card Sticker Stamp
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {STICKER_OPTIONS.map((st) => {
+                    const active = (cardData.sticker ?? '') === st.emoji;
+                    return (
+                      <button
+                        key={st.id}
+                        onClick={() =>
+                          setCardData({ ...cardData, sticker: st.emoji })
+                        }
+                        title={st.label}
+                        className={`px-2.5 py-1.5 rounded-lg text-sm border transition cursor-pointer ${
+                          active
+                            ? 'bg-rose-500/25 border-rose-400 text-white'
+                            : 'bg-white/5 border-white/10 text-white/70 hover:bg-white/10'
+                        }`}
+                      >
+                        {st.emoji || 'None'}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-white/70 mb-2 flex items-center gap-1.5">
+                  <Music className="w-3.5 h-3.5 text-amber-300" />
+                  Envelope Sound Mood
+                </label>
+                <div className="flex gap-2">
+                  {(['romantic', 'celebration', 'calm'] as SoundMood[]).map(
+                    (mood) => (
+                      <button
+                        key={mood}
+                        onClick={() =>
+                          setCardData({ ...cardData, soundMood: mood })
+                        }
+                        className={`flex-1 py-1.5 px-2 rounded-lg text-xs capitalize border transition cursor-pointer ${
+                          (cardData.soundMood ?? 'romantic') === mood
+                            ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-medium'
+                            : 'bg-white/5 border-white/10 text-white/60 hover:bg-white/10'
+                        }`}
+                      >
+                        {mood}
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* Typography & Badge */}
