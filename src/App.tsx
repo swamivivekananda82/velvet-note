@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toPng } from 'html-to-image';
 import { QRCodeCanvas } from 'qrcode.react';
@@ -24,8 +25,12 @@ import {
   Square,
   Clock,
   X,
+  LogIn,
+  LogOut,
 } from 'lucide-react';
-import { encodeCardLink, decodeCardLink } from './utils/shareLink';
+import { encodeCardLink, decodeCardLink, type SharedCardPayload } from './utils/shareLink';
+import { supabase, generateShortId } from './lib/supabase';
+import { AuthModal } from './components/AuthModal';
 import {
   CARD_TEMPLATES,
   CATEGORY_META,
@@ -43,11 +48,46 @@ import { EnvelopeRevealModal } from './components/EnvelopeRevealModal';
 type StudioTab = 'design' | 'message' | 'media';
 
 export function App() {
-  const sharedPayload = decodeCardLink(window.location.search);
+  const [cloudCard, setCloudCard] = useState<SharedCardPayload | null>(null);
+  const [loadingCloudCard, setLoadingCloudCard] = useState(() =>
+    new URLSearchParams(window.location.search).has('id')
+  );
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('id');
+    if (!id || !supabase) {
+      setLoadingCloudCard(false);
+      return;
+    }
+    supabase
+      .from('cards')
+      .select('template_id, data')
+      .eq('id', id)
+      .single()
+      .then(({ data }) => {
+        if (data) {
+          setCloudCard({
+            templateId: data.template_id,
+            data: data.data as CardData,
+          });
+        }
+        setLoadingCloudCard(false);
+      });
+  }, []);
+
+  const sharedPayload = cloudCard ?? decodeCardLink(window.location.search);
   const sharedTemplate = sharedPayload
     ? CARD_TEMPLATES.find((t) => t.id === sharedPayload.templateId) ??
       CARD_TEMPLATES[0]
     : null;
+
+  if (loadingCloudCard) {
+    return (
+      <div className="min-h-screen bg-[#120b14] text-amber-200 flex items-center justify-center text-sm">
+        Opening your VelvetNote...
+      </div>
+    );
+  }
 
   if (sharedPayload && sharedTemplate) {
     return (
@@ -87,12 +127,25 @@ export function App() {
 
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getUser().then(({ data }) => setUser(data.user));
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   const handleCategoryChange = (nextCategory: CardCategory) => {
     setCategory(nextCategory);
@@ -144,11 +197,31 @@ export function App() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleShareWhatsApp = () => {
-    const shareUrl = encodeCardLink({
+  const getShareableUrl = async (): Promise<string> => {
+    if (supabase && user) {
+      const shortId = generateShortId(6);
+      const { error } = await supabase.from('cards').insert({
+        id: shortId,
+        user_id: user.id,
+        template_id: selectedTemplate.id,
+        data: cardData,
+      });
+      if (!error) {
+        const url = new URL(window.location.href);
+        url.search = '';
+        url.hash = '';
+        url.searchParams.set('id', shortId);
+        return url.toString();
+      }
+    }
+    return encodeCardLink({
       templateId: selectedTemplate.id,
       data: cardData,
     });
+  };
+
+  const handleShareWhatsApp = async () => {
+    const shareUrl = await getShareableUrl();
     const intro = `I made a special card for you${
       cardData.recipient ? `, ${cardData.recipient}` : ''
     } 💌 Open it here:\n`;
@@ -157,10 +230,7 @@ export function App() {
   };
 
   const handleCopyShareLink = async () => {
-    const shareUrl = encodeCardLink({
-      templateId: selectedTemplate.id,
-      data: cardData,
-    });
+    const shareUrl = await getShareableUrl();
     await navigator.clipboard.writeText(shareUrl);
     setLinkCopied(true);
     setTimeout(() => setLinkCopied(false), 2000);
@@ -180,6 +250,13 @@ export function App() {
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleAudioUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setCardData((prev) => ({ ...prev, voiceNoteUrl: url }));
   };
 
   const handleToggleRecording = async () => {
@@ -246,13 +323,34 @@ export function App() {
           </div>
         </div>
 
-        <button
-          onClick={() => setIsEnvelopeOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-rose-500/25 hover:opacity-95 transition cursor-pointer"
-        >
-          <MailOpen className="w-4 h-4" />
-          <span>Preview Envelope</span>
-        </button>
+        <div className="flex items-center gap-2.5">
+          {user ? (
+            <button
+              onClick={() => supabase?.auth.signOut()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white transition cursor-pointer"
+              title={user.email ?? 'Signed in'}
+            >
+              <LogOut className="w-3.5 h-3.5 text-amber-300" />
+              <span className="hidden sm:inline">Sign Out</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => setIsAuthOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white transition cursor-pointer"
+            >
+              <LogIn className="w-3.5 h-3.5 text-amber-300" />
+              <span>Sign In</span>
+            </button>
+          )}
+
+          <button
+            onClick={() => setIsEnvelopeOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-rose-500/25 hover:opacity-95 transition cursor-pointer"
+          >
+            <MailOpen className="w-4 h-4" />
+            <span>Preview Envelope</span>
+          </button>
+        </div>
       </header>
 
       {/* Main Workspace */}
@@ -637,7 +735,7 @@ export function App() {
                         </button>
                       )}
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <button
                         onClick={handleToggleRecording}
                         className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${
@@ -655,11 +753,23 @@ export function App() {
                           <>
                             <Mic className="w-3.5 h-3.5" />
                             <span>
-                              {cardData.voiceNoteUrl ? 'Re-record' : 'Record Voice Note'}
+                              {cardData.voiceNoteUrl ? 'Re-record' : 'Record Voice'}
                             </span>
                           </>
                         )}
                       </button>
+
+                      <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white cursor-pointer transition">
+                        <Music className="w-3.5 h-3.5 text-amber-300" />
+                        <span>Upload Audio</span>
+                        <input
+                          type="file"
+                          accept="audio/*"
+                          onChange={handleAudioUpload}
+                          className="hidden"
+                        />
+                      </label>
+
                       {cardData.voiceNoteUrl && (
                         <audio
                           controls
@@ -796,6 +906,8 @@ export function App() {
         template={selectedTemplate}
         data={cardData}
       />
+
+      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
 
       {/* Printable QR Code Modal */}
       {isQrOpen && (
