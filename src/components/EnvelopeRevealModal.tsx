@@ -31,8 +31,8 @@ export function EnvelopeRevealModal({
     }
     const colors = CATEGORY_META[template.category].confettiColors;
     confetti({
-      particleCount: 90,
-      spread: 80,
+      particleCount: 95,
+      spread: 85,
       origin: { y: 0.6 },
       colors,
     });
@@ -47,14 +47,14 @@ export function EnvelopeRevealModal({
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
           <button
             onClick={() => setSoundEnabled((prev) => !prev)}
-            className="absolute top-5 left-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+            className="absolute top-5 left-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
             aria-label={soundEnabled ? 'Mute sound' : 'Unmute sound'}
             title={soundEnabled ? 'Sound On' : 'Sound Off'}
           >
@@ -68,7 +68,7 @@ export function EnvelopeRevealModal({
           {!standalone && (
             <button
               onClick={handleClose}
-              className="absolute top-5 right-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+              className="absolute top-5 right-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
               aria-label="Close preview"
             >
               <X className="w-5 h-5" />
@@ -83,38 +83,72 @@ export function EnvelopeRevealModal({
               exit={{ scale: 0.9, opacity: 0, y: -30 }}
               className="flex flex-col items-center text-center max-w-md w-full"
             >
-              <p className="text-sm uppercase tracking-[0.25em] text-rose-200/80 mb-6">
+              <p className="text-xs sm:text-sm uppercase tracking-[0.28em] text-amber-200/80 mb-7 font-medium">
                 A Special Note For {data.recipient || 'You'}
               </p>
 
-              {/* Interactive Wax-Sealed Envelope */}
+              {/* Realistic Luxury Envelope */}
               <motion.button
                 onClick={handleOpenEnvelope}
                 whileHover={{ scale: 1.03, y: -4 }}
-                whileTap={{ scale: 0.97 }}
-                className="relative w-full max-w-[360px] h-56 rounded-2xl bg-gradient-to-br from-rose-950 via-rose-900 to-stone-900 border border-rose-400/30 shadow-2xl flex flex-col items-center justify-center cursor-pointer group overflow-hidden"
+                whileTap={{ scale: 0.98 }}
+                className="relative w-full max-w-[380px] h-60 rounded-xl shadow-[0_30px_70px_rgba(0,0,0,0.85)] cursor-pointer group overflow-hidden border border-amber-200/25"
+                style={{ background: template.bgGradient }}
               >
-                {/* Envelope flap lines */}
-                <div className="absolute inset-x-0 top-0 h-28 border-b border-rose-300/20 bg-gradient-to-b from-white/5 to-transparent rounded-b-[100%]" />
+                {/* Inner gold trim */}
+                <div className="absolute inset-2 rounded-lg border border-amber-200/15 pointer-events-none" />
 
-                {/* Wax Seal */}
-                <motion.div
-                  animate={{ scale: [1, 1.08, 1] }}
-                  transition={{ repeat: Infinity, duration: 2.2 }}
-                  className="relative z-10 w-16 h-16 rounded-full bg-gradient-to-br from-rose-500 to-rose-700 shadow-lg shadow-rose-950/80 flex items-center justify-center border-2 border-rose-300/50"
+                {/* Left & Right Envelope Folds */}
+                <div
+                  className="absolute inset-0 opacity-35 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 50%, rgba(0,0,0,0.35) 100%)',
+                  }}
+                />
+
+                {/* Bottom Envelope Flap (V-fold) */}
+                <svg
+                  className="absolute inset-0 w-full h-full pointer-events-none"
+                  viewBox="0 0 380 240"
+                  preserveAspectRatio="none"
                 >
-                  <Heart className="w-7 h-7 text-white fill-white" />
-                </motion.div>
+                  {/* Side & Bottom Fold Lines */}
+                  <path
+                    d="M0,240 L190,115 L380,240"
+                    fill="rgba(0,0,0,0.18)"
+                    stroke="rgba(253,230,138,0.22)"
+                    strokeWidth="1.2"
+                  />
+                  {/* Top Triangular Flap */}
+                  <path
+                    d="M0,0 L190,135 L380,0 Z"
+                    fill="rgba(255,255,255,0.06)"
+                    stroke="rgba(253,230,138,0.35)"
+                    strokeWidth="1.5"
+                  />
+                </svg>
 
-                <span className="relative z-10 mt-4 text-xs uppercase tracking-[0.2em] text-rose-200/90 group-hover:text-white transition">
-                  Tap Seal to Open
-                </span>
+                {/* Gold-Rimmed Wax Seal at Flap Tip */}
+                <div className="relative z-10 flex flex-col items-center justify-center h-full pt-4">
+                  <motion.div
+                    animate={{ scale: [1, 1.08, 1] }}
+                    transition={{ repeat: Infinity, duration: 2.2 }}
+                    className="w-16 h-16 rounded-full bg-gradient-to-br from-rose-500 via-rose-600 to-rose-800 shadow-[0_8px_25px_rgba(0,0,0,0.6)] flex items-center justify-center border-2 border-amber-300/70 ring-4 ring-rose-500/20"
+                  >
+                    <Heart className="w-7 h-7 text-amber-100 fill-amber-100" />
+                  </motion.div>
+
+                  <span className="mt-5 text-[11px] uppercase tracking-[0.25em] text-amber-100/85 group-hover:text-white transition font-medium">
+                    Tap Wax Seal to Open
+                  </span>
+                </div>
               </motion.button>
             </motion.div>
           ) : (
             <motion.div
               key="revealed-card"
-              initial={{ scale: 0.75, opacity: 0, y: 60 }}
+              initial={{ scale: 0.75, opacity: 0, y: 70 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               transition={{ type: 'spring', stiffness: 180, damping: 18 }}
               className="w-full max-w-[440px] flex flex-col items-center gap-4"
@@ -123,7 +157,7 @@ export function EnvelopeRevealModal({
 
               <button
                 onClick={() => setOpened(false)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium text-white/90 transition"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium text-white/90 transition cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Replay Envelope
