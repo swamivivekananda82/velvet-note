@@ -534,9 +534,20 @@ export function App() {
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-white/70 mb-1.5">
-                        To (Recipient)
-                      </label>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-xs font-medium text-white/70">
+                          To (Recipient)
+                        </label>
+                        <input
+                          type="color"
+                          title="Recipient text color"
+                          value={cardData.recipientColor || selectedTemplate.accentColor}
+                          onChange={(e) =>
+                            setCardData({ ...cardData, recipientColor: e.target.value })
+                          }
+                          className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                        />
+                      </div>
                       <input
                         type="text"
                         value={cardData.recipient}
@@ -548,9 +559,20 @@ export function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-white/70 mb-1.5">
-                        From (Your Name)
-                      </label>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-xs font-medium text-white/70">
+                          From (Your Name)
+                        </label>
+                        <input
+                          type="color"
+                          title="Sender text color"
+                          value={cardData.senderColor || selectedTemplate.accentColor}
+                          onChange={(e) =>
+                            setCardData({ ...cardData, senderColor: e.target.value })
+                          }
+                          className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                        />
+                      </div>
                       <input
                         type="text"
                         value={cardData.sender}
@@ -564,9 +586,20 @@ export function App() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-white/70 mb-1.5">
-                      Card Headline
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-medium text-white/70">
+                        Card Headline
+                      </label>
+                      <input
+                        type="color"
+                        title="Headline text color"
+                        value={cardData.titleColor || selectedTemplate.textColor}
+                        onChange={(e) =>
+                          setCardData({ ...cardData, titleColor: e.target.value })
+                        }
+                        className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                      />
+                    </div>
                     <input
                       type="text"
                       value={cardData.title}
@@ -582,9 +615,20 @@ export function App() {
                       <label className="text-xs font-medium text-white/70">
                         Your Heartfelt Message
                       </label>
-                      <span className="text-[11px] text-white/40">
-                        {cardData.message.length} chars
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-white/40">
+                          {cardData.message.length} chars
+                        </span>
+                        <input
+                          type="color"
+                          title="Message text color"
+                          value={cardData.messageColor || selectedTemplate.textColor}
+                          onChange={(e) =>
+                            setCardData({ ...cardData, messageColor: e.target.value })
+                          }
+                          className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                        />
+                      </div>
                     </div>
                     <textarea
                       rows={4}
@@ -617,9 +661,20 @@ export function App() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-white/70 mb-1.5">
-                      Special Promise / Note (Optional)
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-medium text-white/70">
+                        Special Promise / Note (Optional)
+                      </label>
+                      <input
+                        type="color"
+                        title="Promise text color"
+                        value={cardData.promiseColor || selectedTemplate.accentColor}
+                        onChange={(e) =>
+                          setCardData({ ...cardData, promiseColor: e.target.value })
+                        }
+                        className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                      />
+                    </div>
                     <input
                       type="text"
                       value={cardData.promise}

@@ -19,6 +19,11 @@ export interface CardData {
   bgMusicUrl?: string;
   unlockAt?: string;
   voiceNoteUrl?: string;
+  recipientColor?: string;
+  titleColor?: string;
+  messageColor?: string;
+  promiseColor?: string;
+  senderColor?: string;
 }
 
 interface CardPreviewProps {
@@ -136,7 +141,7 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
             <div className="relative z-10 flex items-center justify-between">
               <span
                 className="text-xs uppercase tracking-[0.2em] font-semibold opacity-80"
-                style={{ color: template.accentColor }}
+                style={{ color: data.recipientColor || template.accentColor }}
               >
                 {data.recipient ? `To: ${data.recipient}` : 'To: Someone Special'}
               </span>
@@ -171,6 +176,7 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
 
               <h2
                 className={`text-3xl sm:text-4xl font-bold leading-tight ${titleFontClass}`}
+                style={{ color: data.titleColor || template.textColor }}
               >
                 {data.title || template.defaultTitle}
               </h2>
@@ -180,7 +186,10 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
                 style={{ backgroundColor: template.accentColor }}
               />
 
-              <p className="text-sm sm:text-base leading-relaxed opacity-90 whitespace-pre-line max-w-[34ch] mx-auto">
+              <p
+                className="text-sm sm:text-base leading-relaxed opacity-90 whitespace-pre-line max-w-[34ch] mx-auto"
+                style={{ color: data.messageColor || template.textColor }}
+              >
                 {data.message || template.defaultMessage}
               </p>
 
@@ -189,7 +198,7 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/15 mt-2"
                   style={{
                     backgroundColor: template.badgeBg,
-                    color: template.accentColor,
+                    color: data.promiseColor || template.accentColor,
                   }}
                 >
                   <span>🕊️</span>
@@ -204,7 +213,10 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
                 <p className="text-[11px] uppercase tracking-widest opacity-55">
                   With Love
                 </p>
-                <p className="font-script text-2xl mt-0.5" style={{ color: template.accentColor }}>
+                <p
+                  className="font-script text-2xl mt-0.5"
+                  style={{ color: data.senderColor || template.accentColor }}
+                >
                   {data.sender || 'Always Yours'}
                 </p>
               </div>
