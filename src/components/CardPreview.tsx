@@ -16,6 +16,8 @@ export interface CardData {
   photoOpacity?: number;
   sticker?: string;
   soundMood?: SoundMood;
+  unlockAt?: string;
+  voiceNoteUrl?: string;
 }
 
 interface CardPreviewProps {

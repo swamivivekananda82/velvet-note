@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toPng } from 'html-to-image';
+import { QRCodeCanvas } from 'qrcode.react';
 import {
   Download,
   MailOpen,
@@ -18,6 +19,11 @@ import {
   Palette,
   MessageSquareHeart,
   SlidersHorizontal,
+  QrCode,
+  Mic,
+  Square,
+  Clock,
+  X,
 } from 'lucide-react';
 import { encodeCardLink, decodeCardLink } from './utils/shareLink';
 import {
@@ -80,10 +86,13 @@ export function App() {
   });
 
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
+  const [isQrOpen, setIsQrOpen] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
 
   const handleCategoryChange = (nextCategory: CardCategory) => {
     setCategory(nextCategory);
@@ -171,6 +180,40 @@ export function App() {
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleToggleRecording = async () => {
+    if (isRecording && mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = (e) => chunks.push(e.data);
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        setCardData((prev) => ({ ...prev, voiceNoteUrl: url }));
+        stream.getTracks().forEach((t) => t.stop());
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setIsRecording(true);
+    } catch {
+      alert('Microphone permission is required to record a voice note.');
+    }
+  };
+
+  const handleDownloadQr = () => {
+    const canvas = document.getElementById('velvet-qr-canvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const link = document.createElement('a');
+    link.download = `velvetnote-qr-${selectedTemplate.id}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
   };
 
   const meta = CATEGORY_META[category];
@@ -575,6 +618,89 @@ export function App() {
                     </div>
                   </div>
 
+                  {/* Voice Note Recorder */}
+                  <div className="p-4 rounded-2xl bg-black/35 border border-white/10 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-white/70 flex items-center gap-1.5">
+                        <Mic className="w-3.5 h-3.5 text-rose-400" />
+                        Voice Note Greeting (Local Preview)
+                      </label>
+                      {cardData.voiceNoteUrl && (
+                        <button
+                          onClick={() =>
+                            setCardData({ ...cardData, voiceNoteUrl: undefined })
+                          }
+                          className="inline-flex items-center gap-1 text-xs text-rose-400 hover:text-rose-300 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={handleToggleRecording}
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${
+                          isRecording
+                            ? 'bg-rose-600 border-rose-400 text-white animate-pulse'
+                            : 'bg-white/10 hover:bg-white/15 border-white/15 text-white'
+                        }`}
+                      >
+                        {isRecording ? (
+                          <>
+                            <Square className="w-3.5 h-3.5 fill-current" />
+                            <span>Stop Recording</span>
+                          </>
+                        ) : (
+                          <>
+                            <Mic className="w-3.5 h-3.5" />
+                            <span>
+                              {cardData.voiceNoteUrl ? 'Re-record' : 'Record Voice Note'}
+                            </span>
+                          </>
+                        )}
+                      </button>
+                      {cardData.voiceNoteUrl && (
+                        <audio
+                          controls
+                          src={cardData.voiceNoteUrl}
+                          className="h-8 max-w-[200px]"
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Scheduled Countdown Unlock */}
+                  <div className="p-4 rounded-2xl bg-black/35 border border-white/10 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-white/70 flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-amber-300" />
+                        Schedule Envelope Unlock (Optional)
+                      </label>
+                      {cardData.unlockAt && (
+                        <button
+                          onClick={() =>
+                            setCardData({ ...cardData, unlockAt: undefined })
+                          }
+                          className="text-xs text-rose-400 hover:text-rose-300 cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="datetime-local"
+                      value={cardData.unlockAt ?? ''}
+                      onChange={(e) =>
+                        setCardData({
+                          ...cardData,
+                          unlockAt: e.target.value || undefined,
+                        })
+                      }
+                      className="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300"
+                    />
+                  </div>
+
                   <label className="flex items-center gap-2.5 text-xs text-white/75 cursor-pointer">
                     <input
                       type="checkbox"
@@ -625,24 +751,32 @@ export function App() {
               </button>
             </div>
 
-            <div className="w-full max-w-[440px] grid grid-cols-2 gap-3">
+            <div className="w-full max-w-[440px] grid grid-cols-3 gap-2.5">
               <button
                 onClick={handleDownloadPng}
                 disabled={isExporting}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/90 text-xs font-medium transition cursor-pointer disabled:opacity-50"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/90 text-xs font-medium transition cursor-pointer disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5" />
-                {isExporting ? 'Exporting...' : 'Download PNG'}
+                {isExporting ? '...' : 'PNG'}
+              </button>
+
+              <button
+                onClick={() => setIsQrOpen(true)}
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/90 text-xs font-medium transition cursor-pointer"
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                QR Code
               </button>
 
               <button
                 onClick={handleCopyText}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/90 text-xs font-medium transition cursor-pointer"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/90 text-xs font-medium transition cursor-pointer"
               >
                 {copied ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-400">Text Copied!</span>
+                    <span className="text-emerald-400">Copied</span>
                   </>
                 ) : (
                   <>
@@ -662,6 +796,43 @@ export function App() {
         template={selectedTemplate}
         data={cardData}
       />
+
+      {/* Printable QR Code Modal */}
+      {isQrOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="relative bg-[#1b111e] border border-amber-200/20 rounded-3xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
+            <button
+              onClick={() => setIsQrOpen(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <h3 className="font-serif-display text-lg font-bold">
+              Printable Card QR
+            </h3>
+            <p className="text-xs text-white/60">
+              Scan to open the animated envelope reveal
+            </p>
+            <div className="inline-block p-3 bg-white rounded-2xl">
+              <QRCodeCanvas
+                id="velvet-qr-canvas"
+                value={encodeCardLink({
+                  templateId: selectedTemplate.id,
+                  data: cardData,
+                })}
+                size={180}
+                level="M"
+              />
+            </div>
+            <button
+              onClick={handleDownloadQr}
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-semibold cursor-pointer hover:opacity-95 transition"
+            >
+              Download QR PNG
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -18,6 +18,7 @@ interface CompactPayload {
   b?: 0 | 1; // showBadge
   k?: string; // sticker
   a?: SoundMood; // soundMood
+  u?: string; // unlockAt ISO string
 }
 
 function toBase64Url(str: string): string {
@@ -51,6 +52,7 @@ export function encodeCardLink(payload: SharedCardPayload): string {
   if (payload.data.soundMood && payload.data.soundMood !== 'romantic') {
     compact.a = payload.data.soundMood;
   }
+  if (payload.data.unlockAt) compact.u = payload.data.unlockAt;
 
   const encoded = toBase64Url(JSON.stringify(compact));
   const url = new URL(window.location.href);
@@ -82,6 +84,7 @@ export function decodeCardLink(search: string): SharedCardPayload | null {
           showBadge: c.b !== 0,
           sticker: c.k ?? '',
           soundMood: c.a ?? 'romantic',
+          unlockAt: c.u,
         },
       };
     }
