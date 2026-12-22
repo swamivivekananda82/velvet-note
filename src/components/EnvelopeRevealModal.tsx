@@ -46,6 +46,7 @@ export function EnvelopeRevealModal({
   const [remainingMs, setRemainingMs] = useState<number>(0);
   const [isPlayingVoice, setIsPlayingVoice] = useState(false);
   const voiceAudioRef = useRef<HTMLAudioElement | null>(null);
+  const bgAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     if (!data.unlockAt) {
@@ -68,8 +69,13 @@ export function EnvelopeRevealModal({
     setOpened(true);
     if (soundEnabled) {
       if (data.voiceNoteUrl) {
-        // Play only the recorded voice note so it doesn't clash with the chime
+        // Play only the recorded voice note so it doesn't clash with music/chime
         handleToggleVoiceNote();
+      } else if (data.bgMusicUrl) {
+        const bg = new Audio(data.bgMusicUrl);
+        bg.loop = true;
+        bgAudioRef.current = bg;
+        bg.play().catch(() => {});
       } else {
         playEnvelopeOpenSound(data.soundMood ?? 'romantic');
       }
@@ -114,6 +120,10 @@ export function EnvelopeRevealModal({
     if (voiceAudioRef.current) {
       voiceAudioRef.current.pause();
       voiceAudioRef.current = null;
+    }
+    if (bgAudioRef.current) {
+      bgAudioRef.current.pause();
+      bgAudioRef.current = null;
     }
     setIsPlayingVoice(false);
     setOpened(false);

@@ -1,5 +1,20 @@
 # React + TypeScript + Vite
 
+## Supabase setup
+
+Cloud accounts and saved cards require a Supabase project.
+
+1. Create a project at Supabase.
+2. Open **Project Settings > API** and copy the project URL and **publishable** (anon) key.
+3. Set these values in `.env` locally and in Vercel's project environment variables:
+
+```env
+SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+```
+
+Redeploy on Vercel after setting the variables. Only these two Supabase values are exposed to the browser. Never use a Supabase secret/service-role key here.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

@@ -16,6 +16,7 @@ export interface CardData {
   photoOpacity?: number;
   sticker?: string;
   soundMood?: SoundMood;
+  bgMusicUrl?: string;
   unlockAt?: string;
   voiceNoteUrl?: string;
 }

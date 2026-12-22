@@ -252,6 +252,13 @@ export function App() {
     reader.readAsDataURL(file);
   };
 
+  const handleBgMusicUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setCardData((prev) => ({ ...prev, bgMusicUrl: url }));
+  };
+
   const handleToggleRecording = async () => {
     if (isRecording && mediaRecorderRef.current) {
       mediaRecorderRef.current.stop();
@@ -714,6 +721,32 @@ export function App() {
                             {mood}
                           </button>
                         )
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-white/10">
+                      <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white cursor-pointer transition">
+                        <Music className="w-3.5 h-3.5 text-amber-300" />
+                        <span>
+                          {cardData.bgMusicUrl ? 'Change Song' : 'Upload Song (MP3/WAV)'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="audio/*"
+                          onChange={handleBgMusicUpload}
+                          className="hidden"
+                        />
+                      </label>
+                      {cardData.bgMusicUrl && (
+                        <button
+                          onClick={() =>
+                            setCardData({ ...cardData, bgMusicUrl: undefined })
+                          }
+                          className="inline-flex items-center gap-1 text-xs text-rose-400 hover:text-rose-300 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Remove Song
+                        </button>
                       )}
                     </div>
                   </div>
