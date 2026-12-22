@@ -295,6 +295,15 @@ export function App() {
 
   const meta = CATEGORY_META[category];
 
+  if (!user) {
+    return (
+      <div className="relative min-h-screen bg-[#120b14] text-[#fdf8f5]">
+        <FloatingParticles category="apology" />
+        <AuthModal isOpen={true} onClose={() => {}} requiredGate={true} />
+      </div>
+    );
+  }
+
   return (
     <div className="relative min-h-screen bg-[#120b14] text-[#fdf8f5] selection:bg-rose-500/30">
       {/* Warm Champagne & Plum Ambient Orbs */}
