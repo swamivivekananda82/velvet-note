@@ -97,6 +97,36 @@ export const CARD_TEMPLATES: CardTemplate[] = [
       "I messed up, and I'm really sorry. Thank you for being patient with me even when I make it hard. I love you more than words on a card can say.",
     defaultPromise: 'One giant hug waiting for you',
   },
+  {
+    id: 'botanical-gold',
+    category: 'apology',
+    name: 'Botanical Gold',
+    tagline: 'Emerald, gold & serene',
+    bgGradient: 'linear-gradient(145deg, #06281e 0%, #0d4030 55%, #041a13 100%)',
+    borderGradient: 'linear-gradient(135deg, #fbbf24, #34d399, #d97706)',
+    textColor: '#ecfdf5',
+    accentColor: '#fcd34d',
+    badgeBg: 'rgba(52, 211, 153, 0.15)',
+    defaultTitle: 'Let’s Grow Past This',
+    defaultMessage:
+      "Even the strongest trees bend in the wind. I'm sorry for my part in our storm—let's bring back the calm and warmth between us.",
+    defaultPromise: 'Coffee & a fresh start tomorrow',
+  },
+  {
+    id: 'blush-silk',
+    category: 'apology',
+    name: 'Blush Silk',
+    tagline: 'Soft, tender & forgiving',
+    bgGradient: 'linear-gradient(145deg, #3b0d22 0%, #6b1d3a 50%, #2b0918 100%)',
+    borderGradient: 'linear-gradient(135deg, #fbcfe8, #f472b6, #fda4af)',
+    textColor: '#fdf2f8',
+    accentColor: '#fbcfe8',
+    badgeBg: 'rgba(251, 207, 232, 0.16)',
+    defaultTitle: 'You Mean Everything',
+    defaultMessage:
+      "I never want to be the reason your smile fades. I'm truly sorry, and I'm here whenever you're ready to talk.",
+    defaultPromise: 'Your favorite flowers are on the way',
+  },
 
   // BIRTHDAY
   {
@@ -141,6 +171,34 @@ export const CARD_TEMPLATES: CardTemplate[] = [
     defaultMessage:
       "Happy Birthday to someone who makes every ordinary day feel like a celebration. Here's to health, happiness, and unforgettable memories!",
   },
+  {
+    id: 'neon-party',
+    category: 'birthday',
+    name: 'Neon Party',
+    tagline: 'Electric, bold & fun',
+    bgGradient: 'linear-gradient(145deg, #090514 0%, #1e0b36 55%, #071324 100%)',
+    borderGradient: 'linear-gradient(135deg, #22d3ee, #e879f9, #f43f5e)',
+    textColor: '#f8fafc',
+    accentColor: '#22d3ee',
+    badgeBg: 'rgba(34, 211, 238, 0.16)',
+    defaultTitle: 'Party Mode: ON! 🪩',
+    defaultMessage:
+      'Turn up the music and celebrate big! Wishing you a birthday packed with pure joy, laughter, and epic memories.',
+  },
+  {
+    id: 'sunset-fiesta',
+    category: 'birthday',
+    name: 'Sunset Fiesta',
+    tagline: 'Warm, sunny & joyful',
+    bgGradient: 'linear-gradient(145deg, #431407 0%, #7c2d12 50%, #2a0c04 100%)',
+    borderGradient: 'linear-gradient(135deg, #fb923c, #fde047, #f43f5e)',
+    textColor: '#fff7ed',
+    accentColor: '#fdba74',
+    badgeBg: 'rgba(251, 146, 60, 0.18)',
+    defaultTitle: 'Shine Bright Today ☀️',
+    defaultMessage:
+      'May your birthday be as warm, radiant, and full of good vibes as you are. Here is to your best year yet!',
+  },
 
   // ANNIVERSARY
   {
@@ -184,6 +242,34 @@ export const CARD_TEMPLATES: CardTemplate[] = [
     defaultTitle: 'Still Falling For You',
     defaultMessage:
       'Time flies when I am with you, yet somehow I fall in love with you a little more every single day. Happy Anniversary, my heart.',
+  },
+  {
+    id: 'sapphire-night',
+    category: 'anniversary',
+    name: 'Sapphire Night',
+    tagline: 'Royal, starry & timeless',
+    bgGradient: 'linear-gradient(145deg, #06122b 0%, #0f295c 55%, #040b1a 100%)',
+    borderGradient: 'linear-gradient(135deg, #93c5fd, #e2e8f0, #38bdf8)',
+    textColor: '#eff6ff',
+    accentColor: '#93c5fd',
+    badgeBg: 'rgba(147, 197, 253, 0.16)',
+    defaultTitle: 'Written in the Stars',
+    defaultMessage:
+      'Every moment with you feels like magic under a starry sky. Happy Anniversary to my forever person.',
+  },
+  {
+    id: 'crimson-velvet',
+    category: 'anniversary',
+    name: 'Crimson Velvet',
+    tagline: 'Passionate, rich & classic',
+    bgGradient: 'linear-gradient(145deg, #2b050b 0%, #5e0b18 50%, #1c0307 100%)',
+    borderGradient: 'linear-gradient(135deg, #f43f5e, #fde047, #be123c)',
+    textColor: '#fff1f2',
+    accentColor: '#fda4af',
+    badgeBg: 'rgba(244, 63, 94, 0.18)',
+    defaultTitle: 'Forever & Always',
+    defaultMessage:
+      'Thank you for being my partner, my best friend, and my home. Happy Anniversary—I love you endlessly.',
   },
 ];
 
