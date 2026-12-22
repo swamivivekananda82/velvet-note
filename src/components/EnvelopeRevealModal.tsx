@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import {
@@ -42,7 +42,10 @@ export function EnvelopeRevealModal({
   const [opened, setOpened] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [reaction, setReaction] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState('');
   const [remainingMs, setRemainingMs] = useState<number>(0);
+  const [isPlayingVoice, setIsPlayingVoice] = useState(false);
+  const voiceAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     if (!data.unlockAt) {
@@ -66,10 +69,6 @@ export function EnvelopeRevealModal({
     if (soundEnabled) {
       playEnvelopeOpenSound(data.soundMood ?? 'romantic');
     }
-    if (data.voiceNoteUrl && soundEnabled) {
-      const audio = new Audio(data.voiceNoteUrl);
-      audio.play().catch(() => {});
-    }
     const colors = CATEGORY_META[template.category].confettiColors;
     confetti({
       particleCount: 95,
@@ -89,7 +88,29 @@ export function EnvelopeRevealModal({
     });
   };
 
+  const handleToggleVoiceNote = () => {
+    if (!data.voiceNoteUrl) return;
+    if (voiceAudioRef.current) {
+      if (!voiceAudioRef.current.paused) {
+        voiceAudioRef.current.pause();
+        voiceAudioRef.current.currentTime = 0;
+        setIsPlayingVoice(false);
+        return;
+      }
+    }
+    const audio = new Audio(data.voiceNoteUrl);
+    voiceAudioRef.current = audio;
+    audio.onended = () => setIsPlayingVoice(false);
+    audio.play().catch(() => setIsPlayingVoice(false));
+    setIsPlayingVoice(true);
+  };
+
   const handleClose = () => {
+    if (voiceAudioRef.current) {
+      voiceAudioRef.current.pause();
+      voiceAudioRef.current = null;
+    }
+    setIsPlayingVoice(false);
     setOpened(false);
     setReaction(null);
     onClose();
@@ -215,31 +236,56 @@ export function EnvelopeRevealModal({
 
               {data.voiceNoteUrl && (
                 <button
-                  onClick={() => new Audio(data.voiceNoteUrl).play()}
+                  onClick={handleToggleVoiceNote}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200 text-xs font-medium hover:bg-amber-500/30 transition cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  Play Voice Note
+                  {isPlayingVoice ? 'Stop Voice Note' : 'Play Voice Note'}
                 </button>
               )}
 
-              {/* Interactive Reaction Buttons */}
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
-                {reaction ? (
-                  <div className="px-4 py-2 rounded-full bg-rose-500/20 border border-rose-300/40 text-rose-100 text-xs font-medium">
-                    Sent reaction: {reaction} ✨
-                  </div>
-                ) : (
-                  reactionOptions.map((opt) => (
-                    <button
-                      key={opt}
-                      onClick={() => handleReaction(opt)}
-                      className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white transition cursor-pointer"
-                    >
-                      {opt}
-                    </button>
-                  ))
-                )}
+              {/* Interactive Reaction & Reply to Sender */}
+              <div className="w-full space-y-2.5">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {reaction ? (
+                    <div className="px-4 py-2 rounded-full bg-rose-500/20 border border-rose-300/40 text-rose-100 text-xs font-medium">
+                      Sent reaction: {reaction} ✨
+                    </div>
+                  ) : (
+                    reactionOptions.map((opt) => (
+                      <button
+                        key={opt}
+                        onClick={() => handleReaction(opt)}
+                        className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white transition cursor-pointer"
+                      >
+                        {opt}
+                      </button>
+                    ))
+                  )}
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={replyText}
+                    onChange={(e) => setReplyText(e.target.value)}
+                    placeholder={`Write a reply to ${data.sender || 'sender'}...`}
+                    className="flex-1 px-3.5 py-2 rounded-full bg-white/10 border border-white/15 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
+                  />
+                  <button
+                    onClick={() => {
+                      const msg = replyText.trim() || reaction || 'I loved your VelvetNote! 💌';
+                      window.open(
+                        `https://wa.me/?text=${encodeURIComponent(msg)}`,
+                        '_blank',
+                        'noopener,noreferrer'
+                      );
+                    }}
+                    className="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+                  >
+                    Reply on WhatsApp
+                  </button>
+                </div>
               </div>
 
               <button
