@@ -1,11 +1,16 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 const supabaseUrl = (
-  import.meta.env.VITE_SUPABASE_URL || import.meta.env.SUPABASE_URL
-) as string | undefined;
+  import.meta.env.VITE_SUPABASE_URL ||
+  import.meta.env.SUPABASE_URL ||
+  'https://bfwqmvezilgxivlccsso.supabase.co'
+) as string;
+
 const supabaseAnonKey = (
-  import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.SUPABASE_ANON_KEY
-) as string | undefined;
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  import.meta.env.SUPABASE_ANON_KEY ||
+  'sb_publishable_ruyDDNfDO92Rmt9MOTx8yw_E1WHz1tE'
+) as string;
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl &&
@@ -17,7 +22,7 @@ export const isSupabaseConfigured = Boolean(
 let client: SupabaseClient | null = null;
 if (isSupabaseConfigured) {
   try {
-    client = createClient(supabaseUrl!, supabaseAnonKey!);
+    client = createClient(supabaseUrl, supabaseAnonKey);
   } catch {
     client = null;
   }
