@@ -41,7 +41,6 @@ export function EnvelopeRevealModal({
 }: EnvelopeRevealModalProps) {
   const [opened, setOpened] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [reaction, setReaction] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
   const [remainingMs, setRemainingMs] = useState<number>(0);
   const [isPlayingVoice, setIsPlayingVoice] = useState(false);
@@ -89,15 +88,6 @@ export function EnvelopeRevealModal({
     });
   };
 
-  const handleReaction = (label: string) => {
-    setReaction(label);
-    confetti({
-      particleCount: 60,
-      spread: 70,
-      origin: { y: 0.75 },
-      colors: CATEGORY_META[template.category].confettiColors,
-    });
-  };
 
   const handleToggleVoiceNote = () => {
     if (!data.voiceNoteUrl) return;
@@ -127,14 +117,8 @@ export function EnvelopeRevealModal({
     }
     setIsPlayingVoice(false);
     setOpened(false);
-    setReaction(null);
     onClose();
   };
-
-  const reactionOptions =
-    template.category === 'apology'
-      ? ['I forgive you ❤️', 'Buy me dinner first 🍝']
-      : ['Love this! 🥰', 'Thank you! 🎉'];
 
   return (
     <AnimatePresence>
@@ -259,54 +243,33 @@ export function EnvelopeRevealModal({
                 </button>
               )}
 
-              {/* Interactive Reaction & Reply to Sender */}
-              <div className="w-full space-y-2.5">
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  {reaction ? (
-                    <div className="px-4 py-2 rounded-full bg-rose-500/20 border border-rose-300/40 text-rose-100 text-xs font-medium">
-                      Sent reaction: {reaction} ✨
-                    </div>
-                  ) : (
-                    reactionOptions.map((opt) => (
-                      <button
-                        key={opt}
-                        onClick={() => handleReaction(opt)}
-                        className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white transition cursor-pointer"
-                      >
-                        {opt}
-                      </button>
-                    ))
-                  )}
-                </div>
-
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={replyText}
-                    onChange={(e) => setReplyText(e.target.value)}
-                    placeholder={`Write a reply to ${data.sender || 'sender'}...`}
-                    className="flex-1 px-3.5 py-2 rounded-full bg-white/10 border border-white/15 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
-                  />
-                  <button
-                    onClick={() => {
-                      const msg = replyText.trim() || reaction || 'I loved your VelvetNote! 💌';
-                      window.open(
-                        `https://wa.me/?text=${encodeURIComponent(msg)}`,
-                        '_blank',
-                        'noopener,noreferrer'
-                      );
-                    }}
-                    className="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap"
-                  >
-                    Reply on WhatsApp
-                  </button>
-                </div>
+              {/* Free-Text Reply to Sender */}
+              <div className="w-full flex gap-2">
+                <input
+                  type="text"
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder={`Write a reply to ${data.sender || 'sender'}...`}
+                  className="flex-1 px-3.5 py-2.5 rounded-full bg-white/10 border border-white/15 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
+                />
+                <button
+                  onClick={() => {
+                    const msg = replyText.trim() || 'I loved your VelvetNote! 💌';
+                    window.open(
+                      `https://wa.me/?text=${encodeURIComponent(msg)}`,
+                      '_blank',
+                      'noopener,noreferrer'
+                    );
+                  }}
+                  className="px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+                >
+                  Reply on WhatsApp
+                </button>
               </div>
 
               <button
                 onClick={() => {
                   setOpened(false);
-                  setReaction(null);
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/15 text-xs font-medium text-white/75 transition cursor-pointer"
               >
