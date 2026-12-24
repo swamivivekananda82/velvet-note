@@ -24,6 +24,16 @@ export interface CardData {
   messageColor?: string;
   promiseColor?: string;
   senderColor?: string;
+  recipientBold?: boolean;
+  recipientItalic?: boolean;
+  titleBold?: boolean;
+  titleItalic?: boolean;
+  messageBold?: boolean;
+  messageItalic?: boolean;
+  promiseBold?: boolean;
+  promiseItalic?: boolean;
+  senderBold?: boolean;
+  senderItalic?: boolean;
 }
 
 interface CardPreviewProps {
@@ -140,7 +150,9 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
             {/* Top header */}
             <div className="relative z-10 flex items-center justify-between">
               <span
-                className="text-xs uppercase tracking-[0.2em] font-semibold opacity-80"
+                className={`text-xs uppercase tracking-[0.2em] opacity-80 ${
+                  data.recipientBold !== false ? 'font-semibold' : 'font-normal'
+                } ${data.recipientItalic ? 'italic' : ''}`}
                 style={{ color: data.recipientColor || template.accentColor }}
               >
                 {data.recipient ? `To: ${data.recipient}` : 'To: Someone Special'}
@@ -175,7 +187,9 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
               </div>
 
               <h2
-                className={`text-3xl sm:text-4xl font-bold leading-tight ${titleFontClass}`}
+                className={`text-3xl sm:text-4xl leading-tight ${titleFontClass} ${
+                  data.titleBold !== false ? 'font-bold' : 'font-normal'
+                } ${data.titleItalic ? 'italic' : ''}`}
                 style={{ color: data.titleColor || template.textColor }}
               >
                 {data.title || template.defaultTitle}
@@ -187,7 +201,9 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
               />
 
               <p
-                className="text-sm sm:text-base leading-relaxed opacity-90 whitespace-pre-line max-w-[34ch] mx-auto"
+                className={`text-sm sm:text-base leading-relaxed opacity-90 whitespace-pre-line max-w-[34ch] mx-auto ${
+                  data.messageBold ? 'font-bold' : 'font-normal'
+                } ${data.messageItalic ? 'italic' : ''}`}
                 style={{ color: data.messageColor || template.textColor }}
               >
                 {data.message || template.defaultMessage}
@@ -195,7 +211,9 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
 
               {data.promise && (
                 <div
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/15 mt-2"
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm border border-white/15 mt-2 ${
+                    data.promiseBold !== false ? 'font-medium' : 'font-normal'
+                  } ${data.promiseItalic ? 'italic' : ''}`}
                   style={{
                     backgroundColor: template.badgeBg,
                     color: data.promiseColor || template.accentColor,
@@ -214,7 +232,9 @@ export const CardPreview = forwardRef<HTMLDivElement, CardPreviewProps>(
                   With Love
                 </p>
                 <p
-                  className="font-script text-2xl mt-0.5"
+                  className={`font-script text-2xl mt-0.5 ${
+                    data.senderBold ? 'font-bold' : ''
+                  } ${data.senderItalic ? 'italic' : ''}`}
                   style={{ color: data.senderColor || template.accentColor }}
                 >
                   {data.sender || 'Always Yours'}

@@ -197,14 +197,52 @@ export function App() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const uploadBlobToStorage = async (
+    blobUrl: string,
+    prefix: string
+  ): Promise<string | undefined> => {
+    if (!supabase || !user || !blobUrl.startsWith('blob:')) return blobUrl;
+    try {
+      const res = await fetch(blobUrl);
+      const blob = await res.blob();
+      const ext = blob.type.includes('webm')
+        ? 'webm'
+        : blob.type.includes('mp3') || blob.type.includes('mpeg')
+          ? 'mp3'
+          : 'wav';
+      const path = `${user.id}/${prefix}-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from('card-media')
+        .upload(path, blob, { upsert: true });
+      if (error) return undefined;
+      const { data } = supabase.storage.from('card-media').getPublicUrl(path);
+      return data.publicUrl;
+    } catch {
+      return undefined;
+    }
+  };
+
   const getShareableUrl = async (): Promise<string> => {
     if (supabase && user) {
       const shortId = generateShortId(6);
+      const cloudData: CardData = { ...cardData };
+      if (cloudData.voiceNoteUrl?.startsWith('blob:')) {
+        cloudData.voiceNoteUrl = await uploadBlobToStorage(
+          cloudData.voiceNoteUrl,
+          'voice'
+        );
+      }
+      if (cloudData.bgMusicUrl?.startsWith('blob:')) {
+        cloudData.bgMusicUrl = await uploadBlobToStorage(
+          cloudData.bgMusicUrl,
+          'music'
+        );
+      }
       const { error } = await supabase.from('cards').insert({
         id: shortId,
         user_id: user.id,
         template_id: selectedTemplate.id,
-        data: cardData,
+        data: cloudData,
       });
       if (!error) {
         const url = new URL(window.location.href);
@@ -538,15 +576,49 @@ export function App() {
                         <label className="text-xs font-medium text-white/70">
                           To (Recipient)
                         </label>
-                        <input
-                          type="color"
-                          title="Recipient text color"
-                          value={cardData.recipientColor || selectedTemplate.accentColor}
-                          onChange={(e) =>
-                            setCardData({ ...cardData, recipientColor: e.target.value })
-                          }
-                          className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
-                        />
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCardData({
+                                ...cardData,
+                                recipientBold: !(cardData.recipientBold !== false),
+                              })
+                            }
+                            className={`px-1.5 py-0.5 rounded text-[11px] font-bold border cursor-pointer ${
+                              cardData.recipientBold !== false
+                                ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+                                : 'bg-white/5 border-white/10 text-white/50'
+                            }`}
+                          >
+                            B
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCardData({
+                                ...cardData,
+                                recipientItalic: !cardData.recipientItalic,
+                              })
+                            }
+                            className={`px-1.5 py-0.5 rounded text-[11px] italic border cursor-pointer ${
+                              cardData.recipientItalic
+                                ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+                                : 'bg-white/5 border-white/10 text-white/50'
+                            }`}
+                          >
+                            I
+                          </button>
+                          <input
+                            type="color"
+                            title="Recipient text color"
+                            value={cardData.recipientColor || selectedTemplate.accentColor}
+                            onChange={(e) =>
+                              setCardData({ ...cardData, recipientColor: e.target.value })
+                            }
+                            className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                          />
+                        </div>
                       </div>
                       <input
                         type="text"
@@ -563,15 +635,49 @@ export function App() {
                         <label className="text-xs font-medium text-white/70">
                           From (Your Name)
                         </label>
-                        <input
-                          type="color"
-                          title="Sender text color"
-                          value={cardData.senderColor || selectedTemplate.accentColor}
-                          onChange={(e) =>
-                            setCardData({ ...cardData, senderColor: e.target.value })
-                          }
-                          className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
-                        />
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCardData({
+                                ...cardData,
+                                senderBold: !cardData.senderBold,
+                              })
+                            }
+                            className={`px-1.5 py-0.5 rounded text-[11px] font-bold border cursor-pointer ${
+                              cardData.senderBold
+                                ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+                                : 'bg-white/5 border-white/10 text-white/50'
+                            }`}
+                          >
+                            B
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCardData({
+                                ...cardData,
+                                senderItalic: !cardData.senderItalic,
+                              })
+                            }
+                            className={`px-1.5 py-0.5 rounded text-[11px] italic border cursor-pointer ${
+                              cardData.senderItalic
+                                ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+                                : 'bg-white/5 border-white/10 text-white/50'
+                            }`}
+                          >
+                            I
+                          </button>
+                          <input
+                            type="color"
+                            title="Sender text color"
+                            value={cardData.senderColor || selectedTemplate.accentColor}
+                            onChange={(e) =>
+                              setCardData({ ...cardData, senderColor: e.target.value })
+                            }
+                            className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                          />
+                        </div>
                       </div>
                       <input
                         type="text"
@@ -590,15 +696,49 @@ export function App() {
                       <label className="text-xs font-medium text-white/70">
                         Card Headline
                       </label>
-                      <input
-                        type="color"
-                        title="Headline text color"
-                        value={cardData.titleColor || selectedTemplate.textColor}
-                        onChange={(e) =>
-                          setCardData({ ...cardData, titleColor: e.target.value })
-                        }
-                        className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
-                      />
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCardData({
+                              ...cardData,
+                              titleBold: !(cardData.titleBold !== false),
+                            })
+                          }
+                          className={`px-1.5 py-0.5 rounded text-[11px] font-bold border cursor-pointer ${
+                            cardData.titleBold !== false
+                              ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+                              : 'bg-white/5 border-white/10 text-white/50'
+                          }`}
+                        >
+                          B
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCardData({
+                              ...cardData,
+                              titleItalic: !cardData.titleItalic,
+                            })
+                          }
+                          className={`px-1.5 py-0.5 rounded text-[11px] italic border cursor-pointer ${
+                            cardData.titleItalic
+                              ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+                              : 'bg-white/5 border-white/10 text-white/50'
+                          }`}
+                        >
+                          I
+                        </button>
+                        <input
+                          type="color"
+                          title="Headline text color"
+                          value={cardData.titleColor || selectedTemplate.textColor}
+                          onChange={(e) =>
+                            setCardData({ ...cardData, titleColor: e.target.value })
+                          }
+                          className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                        />
+                      </div>
                     </div>
                     <input
                       type="text"
@@ -615,10 +755,42 @@ export function App() {
                       <label className="text-xs font-medium text-white/70">
                         Your Heartfelt Message
                       </label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-white/40">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] text-white/40 mr-1">
                           {cardData.message.length} chars
                         </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCardData({
+                              ...cardData,
+                              messageBold: !cardData.messageBold,
+                            })
+                          }
+                          className={`px-1.5 py-0.5 rounded text-[11px] font-bold border cursor-pointer ${
+                            cardData.messageBold
+                              ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+                              : 'bg-white/5 border-white/10 text-white/50'
+                          }`}
+                        >
+                          B
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCardData({
+                              ...cardData,
+                              messageItalic: !cardData.messageItalic,
+                            })
+                          }
+                          className={`px-1.5 py-0.5 rounded text-[11px] italic border cursor-pointer ${
+                            cardData.messageItalic
+                              ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+                              : 'bg-white/5 border-white/10 text-white/50'
+                          }`}
+                        >
+                          I
+                        </button>
                         <input
                           type="color"
                           title="Message text color"
@@ -665,15 +837,49 @@ export function App() {
                       <label className="text-xs font-medium text-white/70">
                         Special Promise / Note (Optional)
                       </label>
-                      <input
-                        type="color"
-                        title="Promise text color"
-                        value={cardData.promiseColor || selectedTemplate.accentColor}
-                        onChange={(e) =>
-                          setCardData({ ...cardData, promiseColor: e.target.value })
-                        }
-                        className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
-                      />
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCardData({
+                              ...cardData,
+                              promiseBold: !(cardData.promiseBold !== false),
+                            })
+                          }
+                          className={`px-1.5 py-0.5 rounded text-[11px] font-bold border cursor-pointer ${
+                            cardData.promiseBold !== false
+                              ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+                              : 'bg-white/5 border-white/10 text-white/50'
+                          }`}
+                        >
+                          B
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCardData({
+                              ...cardData,
+                              promiseItalic: !cardData.promiseItalic,
+                            })
+                          }
+                          className={`px-1.5 py-0.5 rounded text-[11px] italic border cursor-pointer ${
+                            cardData.promiseItalic
+                              ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+                              : 'bg-white/5 border-white/10 text-white/50'
+                          }`}
+                        >
+                          I
+                        </button>
+                        <input
+                          type="color"
+                          title="Promise text color"
+                          value={cardData.promiseColor || selectedTemplate.accentColor}
+                          onChange={(e) =>
+                            setCardData({ ...cardData, promiseColor: e.target.value })
+                          }
+                          className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                        />
+                      </div>
                     </div>
                     <input
                       type="text"
